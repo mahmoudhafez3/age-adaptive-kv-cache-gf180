@@ -17,7 +17,7 @@ Datasheet, pin table, protocol and test description: [docs/info.md](docs/info.md
 | item | value |
 |---|---|
 | cell area after CTS (A_logic) | 38,789 um2 |
-| utilisation (gross / core) | 0.696 core, 0.694 gross |
+| logic area / die area (Ugross) | 0.696 (die 55,712 um2) |
 | setup slack, worst corner (ss, 125 C) | +0.63 ns |
 | hold slack | +0.22 ns |
 | DRC / LVS / antenna violations | 0 / 0 / 0 |
