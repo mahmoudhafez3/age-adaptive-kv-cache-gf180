@@ -6,7 +6,7 @@ Datasheet source for tt_um_age_adaptive_kvcache.
 
 A transformer KV cache whose precision falls with token age under a fixed register budget.  Tokens live in an
 **age-ordered shift chain**: rank 0 is the newest token.  The first `N8` slots store 8-bit elements, the next `N4`
-store 4-bit elements, the last `N2` store 2-bit elements (shipped default `1/2/3`, DIM 4: 6 tokens, 176 data bits).
+store 4-bit elements, the last `N2` store 2-bit elements (default `1/2/3`, DIM 4: 6 tokens, 176 data bits).
 Each token holds `2*DIM` elements: K[0..DIM-1] then V[0..DIM-1].
 
 * Inserting a token shifts every token one rank older.  A token that crosses a tier boundary keeps only the top
@@ -14,12 +14,12 @@ Each token holds `2*DIM` elements: K[0..DIM-1] then V[0..DIM-1].
 * Reads dequantise by restoring the midpoint: 8-bit passes through, 4-bit gives `{q,1000}`, 2-bit gives `{q,100000}`.
   Error is bounded by 8 LSB in the 4-bit tier and 32 LSB in the 2-bit tier.  Mode 1 returns the raw stored code.
 * There is no per-token metadata: the age of a token is its position.  The oldest token falls off the end
-  (eviction, counted).  The uniform-INT4 baseline is the same chain with `N8=N2=0`.
+  (eviction, counted).  A uniform 4-bit cache is the same chain with `N8=N2=0`.
 * A tick counter (`AGEW` bits, wraps) numbers insertions; the token ID is the tick value at insertion.
   `READ_ID` converts an ID to a rank with `(tick-1-id) mod 2^AGEW`.  If `2^AGEW <= NT` an evicted ID aliases onto a
   newer token (documented limitation); if `2^AGEW > NT` stale IDs are detected (rank >= count).
 
-Design parameters live in `src/kv_params.vh` (`KV_DIM`, `KV_N8`, `KV_N4`, `KV_N2`, `KV_AGEW`); the shipped point is config F (6 tokens, 176 data bits).
+Design parameters live in `src/kv_params.vh` (`KV_DIM`, `KV_N8`, `KV_N4`, `KV_N2`, `KV_AGEW`); the default configuration has 6 tokens and 176 data bits.
 
 ## Pin table
 
@@ -78,11 +78,11 @@ cycle-accurate golden model run in lockstep per clock through the tbkit Scoreboa
 aliasing, overwrite after wrap, every tier boundary, signed extrema, full/empty/evict, malformed writes, illegal
 opcode/mode, busy requests, stale reads, reset under load, bus contention) plus three seeded random streams
 (`SEED` env var, 450 ops each) and a final functional-coverage closure test.  The model and tests read
-`src/kv_params.vh`, so any sweep configuration is checked unchanged.
+`src/kv_params.vh`, so any parameter set is checked unchanged.
 
 ## Design notes
 
-* Interpretations of points the original specification left open: READ index high bits are ignored for READ_ID (only AGEW bits
+* Interface details: READ index high bits are ignored for READ_ID (only AGEW bits
   used); `elem >= DIM` is an invalid read; DIAG sel 4/5/6 are `{N8,N4}`, `{AGEW,NT}`, `{N2,DIM}`; sel 7 is invalid.
 * `ready` is low during the response cycle so the host does not drive the shared bus then.
 * All ops other than NOP are rejected while a lookup is in flight (writes and CLEAR included).

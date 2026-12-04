@@ -1,5 +1,5 @@
-// Design parameters: config F (176 data bits, 6 tokens).
-// DIM must be 4 or 8 (power of two); N8+N4+N2 >= 1; N8 may be 0 only for baseline builds.
+// Design parameters: default configuration (176 data bits, 6 tokens).
+// DIM must be 4 or 8 (power of two); N8+N4+N2 >= 1; N8 may be 0 only for uniform 4-bit builds.
 `ifndef KV_PARAMS_VH
 `define KV_PARAMS_VH
 `define KV_CONFIG "F"

@@ -4,7 +4,7 @@ Contract: see docs/info.md and src/kv_core.v header.  step(inp) is called once p
 inp = {"ui": int8, "uio": int8} and returns the expected outputs AFTER that edge:
   status (uo_out), uio_out (None = unknown/X because unwritten storage was read), oe (uio_oe & 0xFF),
   plus internal state (count, tick, evict, ptr, cause) for RTL-only peeking.
-Design parameters are read from src/kv_params.vh so a sweep config is checked by the same tests.
+Design parameters are read from src/kv_params.vh so any parameter set is checked by the same tests.
 """
 import os
 import re

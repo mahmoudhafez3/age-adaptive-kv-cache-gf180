@@ -2,7 +2,7 @@
 # Age-adaptive KV cache: cocotb tests.
 # tbkit Scoreboard runs the bit/cycle-accurate model (kv_model.py) in lockstep with the DUT every
 # clock; directed tests additionally check data against an independent host-side shadow (so a
-# model bug cannot hide an RTL bug).  Parameters come from src/kv_params.vh (sweep-aware).
+# model bug cannot hide an RTL bug).  Parameters come from src/kv_params.vh.
 import cocotb
 from cocotb.triggers import ClockCycles, FallingEdge
 
