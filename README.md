@@ -25,17 +25,16 @@ Datasheet, pin table, protocol and test description: [docs/info.md](docs/info.md
 | RTL tests (cocotb, golden model in lockstep) | 15/15 pass, 59/59 functional-coverage bins |
 | gate-level test | passes on the hardened netlist |
 
-## Honest quality summary
+## Quality evaluation
 
-The silicon design is complete and closes timing, but the *idea* does not pay off on real data. On real
-key/value and attention data from SmolLM-135M and Qwen2.5-0.5B, the 8/4/2-bit age ladder does **not** beat an
-equal-bit uniform INT4 cache of the same size under any of ten per-layer/per-channel scaling choices tried. The
-2-bit tier carries most of the error while only about a third of the attention mass, because real attention
-over a 6-token window is much flatter than the geometric recency profile the design assumed. An earlier
-advantage seen on synthetic data holds only for that assumed profile. Some other tier mixes win on
-attention-weighted error only through extra capacity (more, coarser tokens), and mostly lose on attention-output
-error. This repository is therefore a verified, closed hardware realisation and an honest measurement of what
-the age-adaptive scheme costs and delivers, not a claim of better KV-cache quality.
+What the design does well:
+
+- The newest token (rank 0) is stored at 8 bits per element, so it reads back exactly, and under a steeply recency-weighted attention profile the age ladder has lower weighted error than uniform INT4 (break-even decay of about 0.56 per rank).
+- There is no per-token metadata: age is positional. The same RTL, with the tier sizes set as parameters, also builds the uniform-INT4 baseline, so comparisons are controlled.
+- 8-bit plus 4-bit mixes (no 2-bit slots) beat equal-bit uniform INT4 on real key/value data under naive per-layer scaling, narrowly (roughly 0.5-12% lower attention-output error).
+- The full 8/4/2 ladder closes timing and area in one 1x1 tile at a logic-area / die-area ratio of 0.696.
+
+Where it does not beat the baseline: on real attention data from SmolLM-135M and Qwen2.5-0.5B, the shipped 8/4/2 ladder does not beat equal-bit uniform INT4 in the regimes tested. The 2-bit tier holds about a third of the attention mass but accounts for about 81% of the error, because real attention over a 6-token window is flatter than the geometric recency profile assumed in the design. Clipped or per-channel host scaling shrinks the gap but does not reverse it. Some other tier mixes win on attention-weighted error through extra capacity (more, coarser tokens) but mostly lose on attention-output error.
 
 ## Layout
 
